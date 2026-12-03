@@ -20,6 +20,8 @@ Parameters:
       - production
       - live
       - live
+Conditions:
+  IsLive: !Equals [!Ref Environment, live]
 Resources:
   AlexaSkillIAMRole:
     Type: AWS::IAM::Role
@@ -55,6 +57,13 @@ Resources:
                   - dynamodb:UpdateItem
                   - dynamodb:DeleteItem
                 Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/bin-collections
+              - !If
+                - IsLive
+                - Effect: Allow
+                  Action:
+                    - s3:GetObject
+                  Resource: arn:aws:s3:::thecuttsweb/bin-collections-assets/*
+                - !Ref AWS::NoValue
   AlexaSkillFunction:
     Type: AWS::Lambda::Function
     Properties:
